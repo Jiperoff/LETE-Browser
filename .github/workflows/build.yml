@@ -1,0 +1,40 @@
+
+name: Build LETE Browser APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract project
+        run: |
+          unzip LETE-Browser-0.1-source.zip
+          cd LETE-Browser-0.1
+
+      - name: Build APK
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Compile
+        run: |
+          cd LETE-Browser-0.1
+          gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: LETE-Browser-APK
+          path: LETE-Browser-0.1/app/build/outputs/apk/debug/app-debug.apk
